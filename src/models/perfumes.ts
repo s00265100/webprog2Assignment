@@ -9,6 +9,7 @@ export interface IPerfume {
   description: string;
   gender: "Men" | "Women" | "Unisex";
   rating: number;
+  imageUrl?: string;
 }
 
 const perfumeSchema = new Schema<IPerfume>(
@@ -28,12 +29,19 @@ const perfumeSchema = new Schema<IPerfume>(
       required: true,
       min: 1,
       max: 5
+    },
+
+    // optional image link for the perfume
+    imageUrl: {
+      type: String,
+      required: false
     }
   },
   { timestamps: true }
 );
 
 export const PerfumeModel = model<IPerfume>("Perfume", perfumeSchema);
+
 /**
  * @openapi
  * components:
@@ -70,6 +78,9 @@ export const PerfumeModel = model<IPerfume>("Perfume", perfumeSchema);
  *         rating:
  *           type: number
  *           example: 4.5
+ *         imageUrl:
+ *           type: string
+ *           example: https://example.com/libre.jpg
  */
 export const createPerfumeZSchema = z.object({
   name: z.string().min(1),
@@ -78,5 +89,8 @@ export const createPerfumeZSchema = z.object({
   price: z.number().min(0),
   description: z.string().min(1),
   gender: z.enum(["Men", "Women", "Unisex"]),
-  rating: z.number().min(1).max(5)
+  rating: z.number().min(1).max(5),
+
+  // imag is optional but if entered it must be a valid url
+  imageUrl: z.string().url().optional()
 });
