@@ -1,0 +1,19 @@
+### Register user
+POST http://localhost:3000/api/v1/auth/register
+Content-Type: application/json
+
+{
+  "name": "Una",
+  "email": "una@example.com",
+  "password": ""
+}
+
+
+### Login user
+POST http://localhost:3000/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "una@example.com",
+  "password": "difficultpassword"
+}
