@@ -5,9 +5,17 @@ import { swaggerSpec } from './config/swagger';
 import reviewRoutes from "./routes/reviews";
 import cors from 'cors';
 import authRoutes from './routes/auth';
+import cookieParser from 'cookie-parser';
 
 export const app: Application = express();
-app.use(cors());
+
+app.use(cors( {
+  origin: 'http://localhost:4200',
+  credentials: true
+}));
+
+app.use(cookieParser());
+
 app.use(express.json());
 
 app.use(
@@ -16,6 +24,7 @@ app.use(
   
   swaggerUi.setup(swaggerSpec)
 );
+
 app.get("/ping", (_req, res) => {
   res.json({
     message: "hello from Mansura"

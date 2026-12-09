@@ -10,4 +10,8 @@ router.post('/register', validate(registerZSchema), authController.register);
 
 router.post('/login', validate(loginZSchema), authController.login);
 
+router.post('/refresh', authController.refresh);
+
+router.post('/logout', authController.logout);
+
 export default router;

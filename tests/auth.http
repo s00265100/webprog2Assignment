@@ -10,6 +10,7 @@ Content-Type: application/json
 
 
 ### Login user
+# @name login
 POST http://localhost:3000/api/v1/auth/login
 Content-Type: application/json
 
@@ -17,3 +18,16 @@ Content-Type: application/json
   "email": "una@example.com",
   "password": "difficultpassword"
 }
+
+
+@cookieValue = {{login.response.headers.Set-Cookie}}
+
+
+###
+POST http://localhost:3000/api/v1/auth/refresh HTTP/1.1
+Cookie: {{cookieValue}}
+
+
+###
+POST http://localhost:3000/api/v1/auth/logout HTTP/1.1
+Cookie: {{cookieValue}}
