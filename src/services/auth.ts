@@ -1,6 +1,8 @@
 import argon2 from 'argon2';
 import jwt from 'jsonwebtoken';
-import { mongo } from 'mongoose';
+import { mongo, Types } from 'mongoose';
+import crypto from 'node:crypto';
+import { RefreshTokenModel } from '../models/refreshToken';
 
 import { UserModel } from '../models/users';
 import { env } from '../config/env';
@@ -10,11 +12,12 @@ import {
 } from '../utils/apperrors';
 
 
-// What we put inside the token.
-// Never put the password hash in here.
+// What we put inside the token
+// Never put the password hash in here
 export interface TokenPayload {
   sub: string;
   email: string;
+  name: string;
 }
 
 
@@ -23,9 +26,14 @@ export interface PublicUser {
   name: string;
   email: string;
 }
+export interface AuthTokens {
+  accessToken: string;
+  refreshToken: string;
+}
 
+export const REFRESH_TOKEN_MS = 7 * 24 * 60 * 60 * 1000;
 
-// OWASP minimum settings for Argon2id
+// owasp minimum settings for argon2id
 const hashOptions = {
   type: argon2.argon2id,
   memoryCost: 19456,
@@ -35,6 +43,39 @@ const hashOptions = {
 
 
 export class AuthService {
+
+  private hashRefreshToken(token: string): string {
+  return crypto.createHash('sha256').update(token).digest('hex');
+  private async issueTokens(
+  user: {
+    _id: Types.ObjectId;
+    email: string;
+    name: string;
+  }
+): Promise<AuthTokens> {
+
+  const refreshToken =
+    crypto.randomBytes(32).toString('base64url');
+
+  await RefreshTokenModel.create({
+    tokenHash: this.hashRefreshToken(refreshToken),
+    userId: user._id,
+    expiresAt: new Date(
+      Date.now() + 7 * 24 * 60 * 60 * 1000
+    ),
+  });
+
+  const accessToken = this.createToken({
+    sub: user._id.toString(),
+    email: user.email,
+    name: user.name,
+  });
+
+  return {
+    accessToken,
+    refreshToken
+  };
+}
 
   async register(
     name: string,
@@ -151,11 +192,5 @@ export class AuthService {
       email: user.email
     });
   }
-  isLoggedIn(): boolean {
-  return !!localStorage.getItem('token');
-}
-
-logout(): void {
-  localStorage.removeItem('token');
-}
+  
 }
